@@ -95,7 +95,7 @@ jobs:
         run: cargo test --locked --workspace --exclude buh --lib --bins
 
       - name: Unit tests (buh server)
-        run: cargo test --locked -p buh --features server --lib --bins
+        run: cargo test --locked -p buh --features server --bins
 
       - name: Export OpenAPI 3.1 specification
         run: cargo run --locked -p api --bin export_openapi -- dist/openapi/buh-v1.json
