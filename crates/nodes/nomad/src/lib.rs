@@ -231,10 +231,45 @@ impl NomadNodeSource {
             }
         }
 
+        // Nomad omits `AllocatedResources` on `/v1/job/{id}/allocations` list stubs,
+        // so hydrate active allocations from `/v1/allocation/{id}` to discover
+        // Consul Connect proxy host/port mappings.
+        let missing_ids: Vec<(String, String)> = active_by_node
+            .iter()
+            .filter(|(_, alloc)| alloc.allocated_resources.is_none())
+            .map(|(node_id, alloc)| (node_id.clone(), alloc.id.clone()))
+            .collect();
+
+        if !missing_ids.is_empty() {
+            let details = try_join_all(
+                missing_ids
+                    .iter()
+                    .map(|(_, alloc_id)| self.fetch_allocation(alloc_id)),
+            )
+            .await?;
+
+            for ((node_id, _), maybe_detail) in missing_ids.into_iter().zip(details) {
+                if let Some(detail) = maybe_detail
+                    && let Some(entry) = active_by_node.get_mut(&node_id)
+                {
+                    entry.allocated_resources = detail.allocated_resources;
+                }
+            }
+        }
+
         Ok(Some(JobSnapshot {
             job,
             active_by_node,
         }))
+    }
+
+    async fn fetch_allocation(
+        &self,
+        alloc_id: &str,
+    ) -> Result<Option<NomadAllocDetail>, NodeSourceError> {
+        let enc = urlencoding::encode(alloc_id);
+        self.get_json_optional(&format!("/v1/allocation/{enc}"))
+            .await
     }
 
     async fn fetch_node(&self, node_id: &str) -> Result<Option<NomadNode>, NodeSourceError> {
@@ -611,6 +646,12 @@ impl NomadAllocStub {
                 Some(format!("http://{host}:{}", p.value))
             })
     }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+struct NomadAllocDetail {
+    allocated_resources: Option<NomadAllocatedResources>,
 }
 
 #[derive(Debug, Deserialize)]

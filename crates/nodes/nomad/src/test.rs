@@ -115,14 +115,7 @@ async fn discovers_dual_and_single_protocol_nodes_with_connect_proxy_endpoints()
                     "DesiredStatus": "run",
                     "ModifyIndex": 10,
                     "DeploymentStatus": { "Healthy": true },
-                    "AllocatedResources": {
-                        "Shared": {
-                            "Ports": [
-                                { "Label": "vless", "Value": 443, "HostIP": "203.0.113.10" },
-                                { "Label": "connect-proxy-xray-api", "Value": 24101, "HostIP": "10.0.0.10" }
-                            ]
-                        }
-                    }
+                    "AllocatedResources": null
                 },
                 {
                     "ID": "alloc-xray-2",
@@ -148,6 +141,24 @@ async fn discovers_dual_and_single_protocol_nodes_with_connect_proxy_endpoints()
                     "ModifyIndex": 5
                 }
             ]),
+        ),
+    );
+
+    routes.insert(
+        "/v1/allocation/alloc-xray-1".to_owned(),
+        (
+            200,
+            json!({
+                "ID": "alloc-xray-1",
+                "AllocatedResources": {
+                    "Shared": {
+                        "Ports": [
+                            { "Label": "vless", "Value": 443, "HostIP": "203.0.113.10" },
+                            { "Label": "connect-proxy-xray-api", "Value": 24101, "HostIP": "10.0.0.10" }
+                        ]
+                    }
+                }
+            }),
         ),
     );
 
