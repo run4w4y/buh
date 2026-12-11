@@ -177,8 +177,8 @@ impl ConsulClient {
         }
 
         #[derive(Deserialize)]
-        #[serde(rename_all = "PascalCase")]
         struct LoginResponse {
+            #[serde(rename = "SecretID")]
             secret_id: String,
         }
 

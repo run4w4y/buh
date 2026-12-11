@@ -210,6 +210,7 @@ mod test {
     use base64::{Engine, engine::general_purpose::STANDARD as BASE64};
     use serde_json::json;
     use store_contract::assert_store_contract;
+    use store_core::Store;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpListener;
 
@@ -280,7 +281,16 @@ mod test {
                     let (path, query) = target.split_once('?').unwrap_or((target, ""));
                     let body = &buf[header_end..header_end + content_len];
 
-                    let (status, resp_body) = if path == "/v1/status/leader" {
+                    let (status, resp_body) = if path == "/v1/acl/login" && method == "POST" {
+                        (
+                            "200 OK",
+                            json!({
+                                "AccessorID": "11111111-2222-3333-4444-555555555555",
+                                "SecretID": "consul-jwt-secret-token",
+                            })
+                            .to_string(),
+                        )
+                    } else if path == "/v1/status/leader" {
                         ("200 OK", "\"127.0.0.1:8300\"".to_owned())
                     } else if let Some(key) = path.strip_prefix("/v1/kv/") {
                         let mut kv = state.lock().unwrap();
@@ -354,6 +364,28 @@ mod test {
         });
 
         format!("http://{addr}")
+    }
+
+    #[tokio::test]
+    async fn consul_store_authenticates_with_jwt_and_decodes_secret_id() {
+        let addr = spawn_mock_consul().await;
+        let jwt_path =
+            std::env::temp_dir().join(format!("buh-consul-jwt-test-{}.jwt", std::process::id()));
+        std::fs::write(&jwt_path, "eyJhbGciOiJSUzI1NiJ9.payload.sig\n").unwrap();
+
+        let store = ConsulStore::new(
+            &ConsulConfig::builder()
+                .address(addr)
+                .prefix("buh-jwt-unit")
+                .auth_method("nomad-workloads")
+                .jwt_file(jwt_path.clone())
+                .build(),
+        )
+        .expect("construct ConsulStore");
+
+        let result = store.ping().await;
+        let _ = std::fs::remove_file(&jwt_path);
+        result.expect("ping after JWT login");
     }
 
     #[tokio::test]
