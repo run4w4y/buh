@@ -127,6 +127,7 @@ pub(crate) enum MihomoProxy {
 pub(crate) struct RealityOpts {
     pub public_key: String,
     pub short_id: String,
+    pub support_x25519mlkem768: bool,
 }
 
 #[derive(Serialize)]

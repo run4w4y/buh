@@ -357,6 +357,7 @@ fn build_proxies(
                 reality_opts: RealityOpts {
                     public_key: ctx.xray_public_key.to_owned(),
                     short_id: ctx.xray_short_id.to_owned(),
+                    support_x25519mlkem768: true,
                 },
             });
             names.push(xray_name);
