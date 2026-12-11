@@ -1,0 +1,46 @@
+[package]
+name = "service"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+backon.workspace = true
+base64.workspace = true
+bon.workspace = true
+bytes.workspace = true
+catalog.workspace = true
+chrono.workspace = true
+clients-core.workspace = true
+domain.workspace = true
+dsl-fmt.workspace = true
+dsl-lower.workspace = true
+edge-core.workspace = true
+futures.workspace = true
+garde.workspace = true
+hex.workspace = true
+moka.workspace = true
+nodes-core.workspace = true
+rand.workspace = true
+rules-opt.workspace = true
+secrecy.workspace = true
+secrets-core.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+store-core.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+clients-happ.workspace = true
+clients-mihomo.workspace = true
+clients-singbox.workspace = true
+clients-uri.workspace = true
+nodes-api.workspace = true
+store-memory.workspace = true

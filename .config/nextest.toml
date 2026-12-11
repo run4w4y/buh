@@ -1,0 +1,19 @@
+# Cargo nextest configuration separating fast unit tests from Docker-backed
+# integration tests and bounding container concurrency.
+
+[test-groups]
+containers = { max-threads = 2 }
+
+[profile.default]
+fail-fast = false
+
+[[profile.default.overrides]]
+filter = "kind(test)"
+test-group = "containers"
+slow-timeout = { period = "60s", terminate-after = 4 }
+
+[profile.unit]
+default-filter = "kind(lib) | kind(bin)"
+
+[profile.integration]
+default-filter = "kind(test)"

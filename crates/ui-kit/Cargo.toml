@@ -1,0 +1,56 @@
+[package]
+name = "ui-kit"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bon.workspace = true
+chrono.workspace = true
+derive-where.workspace = true
+dioxus.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+strum.workspace = true
+undo.workspace = true
+urlencoding.workspace = true
+web-time.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+gloo-events.workspace = true
+gloo-storage.workspace = true
+gloo-timers.workspace = true
+js-sys.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+web-sys = { workspace = true, features = [
+    "BeforeUnloadEvent",
+    "Blob",
+    "BlobPropertyBag",
+    "Clipboard",
+    "CssStyleDeclaration",
+    "Document",
+    "DomStringMap",
+    "DomTokenList",
+    "Element",
+    "Event",
+    "EventTarget",
+    "HtmlAnchorElement",
+    "HtmlElement",
+    "HtmlTextAreaElement",
+    "KeyboardEvent",
+    "Location",
+    "MediaQueryList",
+    "MediaQueryListEvent",
+    "MouseEvent",
+    "Navigator",
+    "ScrollIntoViewOptions",
+    "ScrollLogicalPosition",
+    "Storage",
+    "Url",
+    "Window",
+] }

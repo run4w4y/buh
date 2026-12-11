@@ -1,0 +1,182 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/domain",
+    "crates/dsl/lexer",
+    "crates/dsl/parser",
+    "crates/dsl/ast",
+    "crates/dsl/cst",
+    "crates/dsl/lower",
+    "crates/dsl/fmt",
+    "crates/dsl/ide",
+    "crates/dsl/wasm-worker",
+    "crates/dsl/cli",
+    "crates/rules-opt",
+    "crates/clients/core",
+    "crates/clients/mihomo",
+    "crates/clients/singbox",
+    "crates/clients/happ",
+    "crates/clients/uri",
+    "crates/clients/contract",
+    "crates/catalog",
+    "crates/store/core",
+    "crates/store/memory",
+    "crates/store/consul",
+    "crates/store/contract",
+    "crates/secrets/core",
+    "crates/secrets/vault",
+    "crates/edge/core",
+    "crates/edge/xray",
+    "crates/edge/hysteria",
+    "crates/nodes/core",
+    "crates/nodes/api",
+    "crates/nodes/nomad",
+    "crates/service",
+    "crates/api",
+    "crates/server",
+    "crates/telemetry",
+    "crates/ui-kit",
+    "crates/forms/core",
+    "crates/forms/ui",
+    "crates/app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/run4w4y/buh"
+publish = false
+
+[workspace.dependencies]
+domain = { path = "crates/domain" }
+dsl-lexer = { path = "crates/dsl/lexer" }
+dsl-parser = { path = "crates/dsl/parser" }
+dsl-ast = { path = "crates/dsl/ast" }
+dsl-cst = { path = "crates/dsl/cst" }
+dsl-lower = { path = "crates/dsl/lower" }
+dsl-fmt = { path = "crates/dsl/fmt" }
+dsl-ide = { path = "crates/dsl/ide" }
+rules-opt = { path = "crates/rules-opt" }
+clients-core = { path = "crates/clients/core" }
+clients-mihomo = { path = "crates/clients/mihomo" }
+clients-singbox = { path = "crates/clients/singbox" }
+clients-happ = { path = "crates/clients/happ" }
+clients-uri = { path = "crates/clients/uri" }
+catalog = { path = "crates/catalog" }
+store-core = { path = "crates/store/core" }
+store-memory = { path = "crates/store/memory" }
+store-consul = { path = "crates/store/consul" }
+store-contract = { path = "crates/store/contract" }
+secrets-core = { path = "crates/secrets/core" }
+secrets-vault = { path = "crates/secrets/vault" }
+edge-core = { path = "crates/edge/core" }
+edge-xray = { path = "crates/edge/xray" }
+edge-hysteria = { path = "crates/edge/hysteria" }
+nodes-core = { path = "crates/nodes/core" }
+nodes-api = { path = "crates/nodes/api" }
+nodes-nomad = { path = "crates/nodes/nomad" }
+service = { path = "crates/service" }
+api = { path = "crates/api" }
+server = { path = "crates/server" }
+telemetry = { path = "crates/telemetry" }
+ui-kit = { path = "crates/ui-kit" }
+forms-core = { path = "crates/forms/core" }
+forms-ui = { path = "crates/forms/ui" }
+
+aide = { version = "=0.16.0-alpha.4", features = ["axum-json", "axum-query"] }
+ambassador = "0.5.1"
+anyhow = "1.0"
+auto_impl = "1.4"
+axum = "0.8"
+backon = "1.6"
+base64 = "0.22"
+biodivine-lib-bdd = "0.6.3"
+bon = "3"
+bytes = "1"
+chrono = { version = "0.4", features = ["serde"] }
+chumsky = { version = "0.13", default-features = false, features = ["std", "pratt"] }
+ciborium = "0.2"
+clap = { version = "4.5", features = ["derive", "env"] }
+cookie = { version = "0.18", features = ["private", "percent-encode", "key-expansion"] }
+cstree = "0.14"
+derive-getters = { version = "0.5", features = ["auto_copy_getters"] }
+derive-where = "1.7"
+dioxus = { version = "0.7", features = ["fullstack", "router"] }
+figment = { version = "0.10", features = ["toml", "json", "env"] }
+futures = "0.3"
+garde = { version = "0.23", default-features = false, features = ["derive", "regex", "url", "serde"] }
+gloo-events = "0.3"
+gloo-storage = "0.4"
+gloo-timers = { version = "0.4", features = ["futures"] }
+governor = "0.10"
+hex = "0.4"
+http = "1"
+http-body-util = "0.1"
+ipnet = { version = "2.11", features = ["serde"] }
+iprange = "0.6.7"
+js-sys = "0.3"
+logos = "0.16"
+moka = { version = "0.12", features = ["sync", "future"] }
+opentelemetry = "0.33"
+opentelemetry-appender-tracing = "0.33"
+opentelemetry-otlp = { version = "0.33", default-features = false, features = ["trace", "logs", "grpc-tonic", "tls-ring", "tls-webpki-roots", "http-proto", "reqwest-blocking-client", "reqwest-rustls"] }
+opentelemetry_sdk = { version = "0.33", features = ["trace", "logs"] }
+petgraph = "0.8"
+prost = "0.14"
+protox = "0.9"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+radix_trie = "0.3.1"
+rand = "0.9"
+range-set-blaze = "0.8.0"
+regex = "1.13"
+regex-syntax = "0.8.12"
+regexsolver = { version = "1.3.1", default-features = false }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+schemars = "1"
+secrecy = { version = "0.10", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde-wasm-bindgen = "0.6"
+serde_json = "1"
+serde_with = { version = "3", default-features = false, features = ["alloc", "macros"] }
+serde_yaml_ng = "0.10"
+sha2 = "0.10"
+strsim = "0.11"
+strum = { version = "0.28", features = ["derive"] }
+subtle = "2"
+tempfile = "3"
+testcontainers = "0.27"
+thiserror = "2"
+tiny_pretty = "0.4"
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["time"] }
+tonic = { version = "0.14", default-features = false, features = ["transport", "channel", "codegen"] }
+tonic-prost = "0.14"
+tonic-prost-build = "0.14"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["trace"] }
+tower-lsp-server = "0.23.0"
+tracing = "0.1"
+tracing-opentelemetry = "0.34"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+undo = { version = "0.52", default-features = false, features = ["alloc"] }
+urlencoding = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+vaultrs = { version = "0.8", default-features = false, features = ["rustls"] }
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4"
+web-sys = "0.3"
+web-time = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"

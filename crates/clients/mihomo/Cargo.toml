@@ -1,0 +1,21 @@
+[package]
+name = "clients-mihomo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+clients-core.workspace = true
+domain.workspace = true
+ipnet.workspace = true
+rules-opt.workspace = true
+serde.workspace = true
+serde_yaml_ng.workspace = true
+strum.workspace = true
+urlencoding.workspace = true

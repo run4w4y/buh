@@ -1,0 +1,28 @@
+[package]
+name = "forms-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bon.workspace = true
+derive-where.workspace = true
+dioxus.workspace = true
+domain.workspace = true
+garde.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen.workspace = true
+web-sys = { workspace = true, features = [
+    "Document",
+    "Element",
+    "HtmlElement",
+    "ScrollIntoViewOptions",
+    "ScrollLogicalPosition",
+    "Window",
+] }

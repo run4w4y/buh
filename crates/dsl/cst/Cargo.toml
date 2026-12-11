@@ -1,0 +1,15 @@
+[package]
+name = "dsl-cst"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cstree.workspace = true
+derive-getters.workspace = true
+dsl-lexer.workspace = true
+dsl-parser.workspace = true
+strum.workspace = true

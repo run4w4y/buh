@@ -1,0 +1,8 @@
+Upstream: https://github.com/XTLS/Xray-core
+Tag: v26.11.9
+Commit: 676eaf6
+
+Vendored verbatim for `protox` + `tonic-prost-build` codegen (no external `protoc` required).
+Entry points:
+- app/proxyman/command/command.proto
+- proxy/vless/account.proto

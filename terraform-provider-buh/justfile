@@ -1,0 +1,93 @@
+set positional-arguments
+
+# Regenerate internal/client/client.gen.go from a freshly exported OpenAPI 3.1 spec.
+gen:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp_spec="$(mktemp --suffix=.json)"
+    trap 'rm -f "${tmp_spec}"' EXIT
+    (cd .. && cargo run --locked -p api --bin export_openapi -- "${tmp_spec}")
+    mkdir -p internal/client
+    oapi-codegen -config oapi-codegen.yaml "${tmp_spec}"
+
+# Verify checked-in internal/client/client.gen.go matches the current crates/api OpenAPI spec.
+gen-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp_spec="$(mktemp --suffix=.json)"
+    tmp_go="$(mktemp --suffix=.go)"
+    tmp_cfg="$(mktemp --suffix=.yaml)"
+    trap 'rm -f "${tmp_spec}" "${tmp_go}" "${tmp_cfg}"' EXIT
+    (cd .. && cargo run --locked -p api --bin export_openapi -- "${tmp_spec}")
+    sed "s|^output:.*|output: ${tmp_go}|" oapi-codegen.yaml > "${tmp_cfg}"
+    oapi-codegen -config "${tmp_cfg}" "${tmp_spec}"
+    if ! diff -u internal/client/client.gen.go "${tmp_go}"; then
+        echo "terraform-provider-buh/internal/client/client.gen.go is out of date; run 'just tf gen'" >&2
+        exit 1
+    fi
+
+# Build the local terraform-provider-buh binary into ../.dev/bin/.
+build:
+    mkdir -p ../.dev/bin
+    go build -o ../.dev/bin/terraform-provider-buh .
+
+# Format Go provider code and dev/terraform configs (pass --check to verify without modifying).
+[arg("check", long="check", value="true")]
+format check="false":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ "{{ check }}" = "true" ]; then
+        unformatted="$(gofmt -l .)"
+        if [ -n "${unformatted}" ]; then
+            echo "Go files need formatting (run 'just tf format'):" >&2
+            echo "${unformatted}" >&2
+            exit 1
+        fi
+        terraform fmt -check -recursive ../dev/terraform
+    else
+        gofmt -w .
+        terraform fmt -recursive ../dev/terraform
+    fi
+
+alias fmt := format
+
+# Run Go static analysis (go vet).
+lint:
+    go vet ./...
+
+# Run Go unit tests for terraform-provider-buh.
+test *args:
+    go test -v ./... "$@"
+
+# Seed a running local buh / buh-api dev server using Terraform + dev_overrides.
+[arg("port", long="port", short="p")]
+seed port="8080" *args: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shift || true
+    root="$(cd .. && pwd)"
+    mkdir -p "${root}/.dev"
+    cat > "${root}/.dev/dev.tfrc" <<EOF
+    provider_installation {
+      dev_overrides {
+        "registry.terraform.io/run4w4y/buh" = "${root}/.dev/bin"
+      }
+      direct {}
+    }
+    EOF
+    BUH_ENDPOINT="${BUH_ENDPOINT:-http://127.0.0.1:{{ port }}}" \
+    BUH_API_TOKEN="${BUH_API_TOKEN:-dev-api-token}" \
+    TF_CLI_CONFIG_FILE="${root}/.dev/dev.tfrc" \
+    terraform -chdir="${root}/dev/terraform" apply -auto-approve -state="${root}/.dev/terraform.tfstate" "$@"
+
+# Destroy resources seeded into the local dev server via Terraform.
+[arg("port", long="port", short="p")]
+destroy port="8080" *args: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shift || true
+    root="$(cd .. && pwd)"
+    BUH_ENDPOINT="${BUH_ENDPOINT:-http://127.0.0.1:{{ port }}}" \
+    BUH_API_TOKEN="${BUH_API_TOKEN:-dev-api-token}" \
+    TF_CLI_CONFIG_FILE="${root}/.dev/dev.tfrc" \
+    terraform -chdir="${root}/dev/terraform" destroy -auto-approve -state="${root}/.dev/terraform.tfstate" "$@"

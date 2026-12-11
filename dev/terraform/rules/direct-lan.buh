@@ -1,0 +1,4 @@
+ip-cidr:192.168.0.0/16,no-resolve => direct
+ip-cidr:10.0.0.0/8,no-resolve => direct
+domain-suffix:local => direct
+network:udp && dst-port:5353 => direct

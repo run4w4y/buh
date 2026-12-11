@@ -1,0 +1,15 @@
+[package]
+name = "dsl-parser"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bon.workspace = true
+chumsky.workspace = true
+derive-getters.workspace = true
+dsl-lexer.workspace = true
+thiserror.workspace = true

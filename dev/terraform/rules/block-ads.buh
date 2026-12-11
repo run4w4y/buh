@@ -1,0 +1,5 @@
+use geosite-ads
+
+@geosite-ads => reject
+domain-suffix:doubleclick.net => reject
+domain-keyword:telemetry => reject

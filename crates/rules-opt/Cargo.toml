@@ -1,0 +1,28 @@
+[package]
+name = "rules-opt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+biodivine-lib-bdd.workspace = true
+bon.workspace = true
+domain.workspace = true
+ipnet.workspace = true
+iprange.workspace = true
+radix_trie.workspace = true
+range-set-blaze.workspace = true
+regex.workspace = true
+regex-syntax.workspace = true
+regexsolver.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.2", features = ["js"] }
+web-time.workspace = true

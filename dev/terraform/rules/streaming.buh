@@ -1,0 +1,3 @@
+domain-suffix:youtube.com => proxy
+domain-suffix:googlevideo.com => proxy
+domain-suffix:spotify.com => proxy

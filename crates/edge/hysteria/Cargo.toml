@@ -1,0 +1,21 @@
+[package]
+name = "edge-hysteria"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bon.workspace = true
+edge-core.workspace = true
+reqwest.workspace = true
+secrecy.workspace = true
+serde.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+testcontainers.workspace = true
+tokio.workspace = true

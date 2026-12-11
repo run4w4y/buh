@@ -1,0 +1,11 @@
+# Generated API client
+terraform-provider-buh/internal/client/client.gen.go linguist-generated=true
+
+# Dependency lockfiles
+Cargo.lock linguist-generated=true
+flake.lock linguist-generated=true
+web/bun.lock linguist-generated=true
+terraform-provider-buh/go.sum linguist-generated=true
+
+# Vendored upstream protobuf definitions (XTLS/Xray-core)
+crates/edge/xray/proto/** linguist-vendored=true

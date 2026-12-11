@@ -1,0 +1,12 @@
+{
+  "name": "@buh/floating",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsrs --noEmit -p tsconfig.json && tsrs --noEmit -p tsconfig.build.json",
+    "build": "node ../node_modules/vite/bin/vite.js build --config vite.config.ts --logLevel warn"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0"
+  }
+}

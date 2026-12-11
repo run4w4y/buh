@@ -1,0 +1,18 @@
+[package]
+name = "clients-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bon.workspace = true
+domain.workspace = true
+rules-opt.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+urlencoding.workspace = true

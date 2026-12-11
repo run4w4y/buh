@@ -1,0 +1,25 @@
+[package]
+name = "dsl-wasm-worker"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+domain.workspace = true
+dsl-cst.workspace = true
+dsl-fmt = { workspace = true, features = ["cst"] }
+dsl-ide.workspace = true
+rules-opt.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.2", features = ["js"] }
+serde-wasm-bindgen.workspace = true
+wasm-bindgen.workspace = true

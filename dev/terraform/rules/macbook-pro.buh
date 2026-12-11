@@ -1,0 +1,8 @@
+use block-ads
+use ai-dev
+use streaming
+
+domain-suffix:internal.example.org => direct
+@block-ads
+@ai-dev
+@streaming

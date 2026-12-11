@@ -1,0 +1,15 @@
+[package]
+name = "edge-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ambassador.workspace = true
+auto_impl.workspace = true
+bon.workspace = true
+domain.workspace = true
+thiserror.workspace = true

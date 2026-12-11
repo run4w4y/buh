@@ -1,0 +1,19 @@
+{
+  "name": "buh-web",
+  "private": true,
+  "workspaces": [
+    "editor",
+    "floating",
+    "e2e"
+  ],
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "oxfmt": "^0.76.0",
+    "oxlint": "^1.91.0",
+    "tsrs": "0.25.0-ts7.1.0-beta",
+    "typescript": "^5.9",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

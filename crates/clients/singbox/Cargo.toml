@@ -1,0 +1,20 @@
+[package]
+name = "clients-singbox"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+clients-core.workspace = true
+domain.workspace = true
+ipnet.workspace = true
+rules-opt.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+strum.workspace = true
+urlencoding.workspace = true

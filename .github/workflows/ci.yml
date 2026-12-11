@@ -1,0 +1,204 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  rust:
+    name: Rust format, clippy, unit tests, and OpenAPI export
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Generate Tailwind CSS asset
+        run: |
+          mkdir -p crates/app/assets
+          curl -fsSL https://github.com/tailwindlabs/tailwindcss/releases/download/v4.3.5/tailwindcss-linux-x64 -o /tmp/tailwindcss
+          chmod +x /tmp/tailwindcss
+          /tmp/tailwindcss -i crates/app/tailwind.css -o crates/app/assets/tailwind.css
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install web workspace dependencies
+        working-directory: web
+        run: bun install --frozen-lockfile
+
+      - name: Verify and test web TypeScript workspace
+        working-directory: web
+        run: |
+          ./node_modules/.bin/tsrs --noEmit -p tsconfig.json
+          bun run --filter '*' check
+          ./node_modules/.bin/oxlint .
+          ./node_modules/.bin/oxfmt --check .
+          node node_modules/vitest/vitest.mjs run
+
+      - name: Build CodeMirror 6, Floating UI, and DSL Web Worker bundles
+        run: |
+          cd web && bun run --filter @buh/editor build && bun run --filter @buh/floating build
+          mkdir -p crates/ui-kit/assets
+          cp web/editor/dist/cm6.bundle.js crates/ui-kit/assets/cm6.bundle.js
+          cp web/floating/dist/floating.bundle.js crates/ui-kit/assets/floating.bundle.js
+
+      - name: Build DSL IDE Web Worker WASM asset
+        run: |
+          rustup target add wasm32-unknown-unknown
+          WBG_VERSION=0.2.130
+          curl -fsSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WBG_VERSION}/wasm-bindgen-${WBG_VERSION}-x86_64-unknown-linux-musl.tar.gz" -o /tmp/wbg.tar.gz
+          tar -xzf /tmp/wbg.tar.gz --strip-components=1 -C /usr/local/bin "wasm-bindgen-${WBG_VERSION}-x86_64-unknown-linux-musl/wasm-bindgen"
+          rm -f /tmp/wbg.tar.gz
+          chmod +x /usr/local/bin/wasm-bindgen
+          cargo build --locked --release --target wasm32-unknown-unknown -p dsl-wasm-worker
+          mkdir -p crates/ui-kit/assets/dsl-worker
+          wasm-bindgen --target web --no-typescript --out-dir crates/ui-kit/assets/dsl-worker target/wasm32-unknown-unknown/release/dsl_wasm_worker.wasm
+          cp web/editor/dist/worker.js crates/ui-kit/assets/dsl-worker/worker.js
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Check DSL formatting and rules
+        run: |
+          cargo run --locked -p dsl-cli --bin buh-dsl -- fmt --check dev/terraform/rules
+          cargo run --locked -p dsl-cli --bin buh-dsl -- check --rule-sets geosite-ads dev/terraform/rules
+
+      - name: Clippy (workspace crates)
+        run: cargo clippy --locked --workspace --exclude buh --all-targets -- -D warnings
+
+      - name: Clippy (buh server)
+        run: cargo clippy --locked -p buh --features server --all-targets -- -D warnings
+
+      - name: Clippy (buh web)
+        run: cargo clippy --locked -p buh --features web --target wasm32-unknown-unknown -- -D warnings
+
+      - name: Unit tests (workspace crates)
+        run: cargo test --locked --workspace --exclude buh --lib --bins
+
+      - name: Unit tests (buh server)
+        run: cargo test --locked -p buh --features server --lib --bins
+
+      - name: Export OpenAPI 3.1 specification
+        run: cargo run --locked -p api --bin export_openapi -- dist/openapi/buh-v1.json
+
+      - name: Upload OpenAPI specification artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-buh-v1
+          path: dist/openapi/buh-v1.json
+          if-no-files-found: error
+
+  terraform-provider:
+    name: Terraform provider format, drift check, vet, and tests
+    needs: rust
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download OpenAPI specification artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: openapi-buh-v1
+          path: dist/openapi
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: terraform-provider-buh/go.mod
+          cache-dependency-path: terraform-provider-buh/go.sum
+
+      - name: Check Go formatting
+        working-directory: terraform-provider-buh
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "${unformatted}" ]; then
+            echo "Go files need formatting (run 'just tf format'):" >&2
+            echo "${unformatted}" >&2
+            exit 1
+          fi
+
+      - name: Install oapi-codegen
+        run: go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0
+
+      - name: Check generated Go client is up to date
+        working-directory: terraform-provider-buh
+        run: |
+          tmp_go="$(mktemp --suffix=.go)"
+          tmp_cfg="$(mktemp --suffix=.yaml)"
+          trap 'rm -f "${tmp_go}" "${tmp_cfg}"' EXIT
+          sed "s|^output:.*|output: ${tmp_go}|" oapi-codegen.yaml > "${tmp_cfg}"
+          oapi-codegen -config "${tmp_cfg}" ../dist/openapi/buh-v1.json
+          diff -u internal/client/client.gen.go "${tmp_go}"
+
+      - name: Go vet & tests
+        working-directory: terraform-provider-buh
+        run: |
+          go vet ./...
+          go test -v ./...
+
+  docker:
+    name: Build and publish container image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [rust, terraform-provider]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    secrets: inherit
+
+  trigger-deploy:
+    name: Trigger infrastructure deployment
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Dispatch deploy-buh workflow in infrastructure repository
+        env:
+          INFRA_DISPATCH_TOKEN: ${{ secrets.INFRA_DISPATCH_TOKEN }}
+          INFRA_REPO: ${{ github.repository_owner }}/infrastructure
+          IMAGE_TAG: ${{ github.sha }}
+          EXPECTED_DIGEST: ${{ needs.docker.outputs.image_digest }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${INFRA_DISPATCH_TOKEN}" ]]; then
+            echo "INFRA_DISPATCH_TOKEN secret is not configured in ${GITHUB_REPOSITORY}; cannot dispatch deploy-buh.yml in ${INFRA_REPO}." >&2
+            exit 1
+          fi
+          payload="$(jq -nc \
+            --arg ref "main" \
+            --arg image_tag "${IMAGE_TAG}" \
+            --arg expected_digest "${EXPECTED_DIGEST}" \
+            '{ref: $ref, inputs: {image_tag: $image_tag, expected_digest: $expected_digest}}')"
+          curl -fsSL \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${INFRA_DISPATCH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${INFRA_REPO}/actions/workflows/deploy-buh.yml/dispatches" \
+            -d "${payload}"
+          {
+            echo "### Dispatched infrastructure deployment"
+            echo ""
+            echo "- Repository: \`${INFRA_REPO}\`"
+            echo "- Workflow: \`deploy-buh.yml\` (\`ref: main\`)"
+            echo "- Image: \`ghcr.io/${GITHUB_REPOSITORY_OWNER}/buh:${IMAGE_TAG}@${EXPECTED_DIGEST}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

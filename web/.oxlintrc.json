@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript"],
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/playwright-report/**",
+    "**/test-results/**"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "func-style": [
+      "error",
+      "expression",
+      {
+        "allowArrowFunctions": true
+      }
+    ],
+    "prefer-arrow-callback": "error",
+    "typescript/no-explicit-any": "error",
+    "prefer-const": "error"
+  }
+}

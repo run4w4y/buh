@@ -1,0 +1,5 @@
+(domain-suffix:openai.com || domain:chatgpt.com) && !ip-cidr:::1/128,no-resolve
+  => proxy
+domain-suffix:anthropic.com => proxy
+domain-suffix:claude.ai => proxy
+domain-suffix:github.com => proxy

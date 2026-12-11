@@ -1,0 +1,61 @@
+[package]
+name = "api"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+client = [
+    "dep:http-body-util",
+    "dep:reqwest",
+    "dep:secrecy",
+    "dep:tower",
+    "dep:urlencoding",
+]
+
+[dependencies]
+aide.workspace = true
+axum.workspace = true
+domain = { workspace = true, features = ["schema"] }
+dsl-fmt.workspace = true
+dsl-lower.workspace = true
+edge-core.workspace = true
+garde.workspace = true
+nodes-core.workspace = true
+rules-opt.workspace = true
+schemars.workspace = true
+secrets-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+service.workspace = true
+store-core.workspace = true
+store-memory.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+# Optional typed client (`ApiClient`) supporting both in-process Axum `oneshot` and HTTP.
+http-body-util = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+secrecy = { workspace = true, optional = true }
+tower = { workspace = true, features = ["util"], optional = true }
+urlencoding = { workspace = true, optional = true }
+
+[dev-dependencies]
+clients-core.workspace = true
+clients-happ.workspace = true
+clients-mihomo.workspace = true
+clients-singbox.workspace = true
+clients-uri.workspace = true
+derive-where.workspace = true
+http-body-util.workspace = true
+nodes-api.workspace = true
+reqwest.workspace = true
+secrecy.workspace = true
+tokio.workspace = true
+tower = { workspace = true, features = ["util"] }
+urlencoding.workspace = true

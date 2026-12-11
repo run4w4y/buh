@@ -1,0 +1,6 @@
+use block-ads
+use direct-lan
+
+@block-ads
+@direct-lan
+* => proxy
