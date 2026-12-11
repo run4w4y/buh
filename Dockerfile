@@ -15,7 +15,7 @@ COPY web/floating/tsconfig.json web/floating/tsconfig.build.json web/floating/vi
 COPY web/floating/src ./floating/src
 RUN bun run --filter @buh/editor build && bun run --filter @buh/floating build
 
-FROM rust:1.99.0-bookworm AS build
+FROM rust:1.99.0-trixie AS build
 WORKDIR /app
 
 ARG DX_VERSION=0.7.10
@@ -57,9 +57,10 @@ RUN mkdir -p crates/app/assets \
        else \
          cp target/dx/buh/release/web/server /out/buh; \
        fi \
+    && strip /out/buh \
     && chmod 0755 /out/buh
 
-FROM debian:bookworm-slim@sha256:7ff6ba31527b9e336162fa061746c366c4b2032f4d2cff2078bea43f78efe3f8
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/*
